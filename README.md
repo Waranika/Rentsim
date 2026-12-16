@@ -88,25 +88,112 @@ houses, and rent range.
 
 ![France-shaped grid](output/france_10x10.png)
 
-### Ten-year run
+## Project evolution
 
-The rent graph plots average, highest, and lowest house rent from the initial
-state through year 10.
+Each stage below adds one feature to the model. Graphs show the average,
+highest, and lowest rent across all 100 houses. All runs use the same fixed
+seed (`2026`), so differences between stages come from the rule changes.
+Graphs from earlier stages are kept in [`output/evolution/`](output/evolution/),
+and their animations are linked at the commit that produced them.
 
-![Ten-year rent statistics](output/rent_statistics.png)
+### Stage 1: one offer per household
 
-[Watch the 1080p ten-year housing animation](output/RentEvolution_HD.mp4)
+Commit [`fbc9d2c`](https://github.com/Waranika/Rentsim/commit/fbc9d2c)
 
-### 100-year run
+- 100 households with random budgets from `$10` to `$100`.
+- Each household makes **one** offer, to its best affordable
+  attractivity-to-rent house. The highest budget wins; losers stay unhoused
+  for that round.
+- Rent rises by 1% per offer and falls by **1%** with no offers.
+- 10 rounds.
 
-![100-year rent statistics](output/rent_statistics_100.png)
+**Result:** rents barely change. Each household makes only one offer, and
+rents adjust by just 1% per offer or 1% with no offers. The average stays
+near `$49` and the range stays near `$15`–`$100`.
 
-[Watch the 720p 100-year housing animation](output/RentEvolution_100_720p.mp4)
+![Stage 1 rent statistics](output/evolution/1_initial_rent_statistics.png)
 
-The animation shows each house's rent and resident (`Vac` means vacant), as
-well as the growing population and yearly matching counts.
+[Stage 1 animation](https://github.com/Waranika/Rentsim/blob/fbc9d2c/output/RentEvolution_HD.mp4)
+
+### Stage 2: rejected households try their next choice
+
+Commit [`0f466d2`](https://github.com/Waranika/Rentsim/commit/0f466d2)
+
+- Households rank every affordable house. A rejected or displaced household
+  proposes to its next choice, which works like deferred acceptance. Each house
+  holds the highest-budget offer it has received.
+- Rent rules stay the same (+1% per offer, −1% with no offers).
+
+**Result:** demand spreads over the whole grid, and rents rise quickly. The
+lowest rent climbs from about `$15` to about `$73` in 10 rounds, and the average
+goes from about `$49` to about `$86`.
+
+![Stage 2 rent statistics](output/evolution/2_retry_bids_rent_statistics.png)
+
+[Stage 2 animation](https://github.com/Waranika/Rentsim/blob/0f466d2/output/RentEvolution_HD.mp4)
+
+### Stage 3: yearly steps, 3% vacancy decrease, and a 100-year run
+
+Commit [`a81c926`](https://github.com/Waranika/Rentsim/commit/a81c926)
+
+- Each iteration is now one **year**.
+- A house with no offers now loses **3%** of its rent per year instead of 1%.
+- Separate 100-year scripts were added (`simulate_rents_100.py`,
+  `rent_evolution_100.py`, `rent_average_graph_100.py`). The 10-year versions
+  still work.
+
+![Stage 3 ten-year rent statistics](output/evolution/3_yearly_100_rent_statistics.png)
+
+![Stage 3 100-year rent statistics](output/evolution/3_yearly_100_rent_statistics_100.png)
+
+[Stage 3 ten-year animation](https://github.com/Waranika/Rentsim/blob/a81c926/output/RentEvolution_HD.mp4) ·
+[Stage 3 100-year animation](https://github.com/Waranika/Rentsim/blob/a81c926/output/RentEvolution_100_720p.mp4)
+
+**Result:** rents rise for about 10 years and then **plateau**. The average
+stays near `$82`, the lowest rent near `$67`, and the highest near `$102`. After
+that, roughly 48 houses are assigned each year and about 52 get no offers.
+
+**Why it plateaus:** the rent rules push back against any change. Offers make
+a house more expensive, which lowers its attractivity-to-rent ratio and can
+push it over households' budgets. A house with no offers gets 3% cheaper each
+year until it becomes attractive again. Rents settle where these increases
+and decreases roughly cancel out. The fixed population with budgets capped at
+`$100` also limits how high rents can go.
+
+### Stage 4: population growth
+
+Commit [`f4df04b`](https://github.com/Waranika/Rentsim/commit/f4df04b)
+
+- Each household is a family unit. Every year, each one has a **2%** chance of
+  producing one new household.
+- A new household gets a random budget from `$10` to `$100`. It joins that
+  same year's housing search and can produce households from the next year.
+
+**Result:** the population grows from 100 to **665** households in 100 years,
+but there are still only 100 houses. There is no longer a plateau: demand keeps
+rising, so the average rent climbs past `$100` and the highest rent reaches
+about `$126`. Because rents end up above most budgets, only **23** houses are
+assigned in year 100.
+
+![Stage 4 ten-year rent statistics](output/rent_statistics.png)
+
+![Stage 4 100-year rent statistics](output/rent_statistics_100.png)
+
+[Stage 4 ten-year animation](output/RentEvolution_HD.mp4) ·
+[Stage 4 100-year animation](output/RentEvolution_100_720p.mp4)
+
+The animations show each house's rent and resident (`Vac` means vacant), along
+with the population and yearly matching counts.
 
 ![Year 100 housing state](output/rent_evolution_100_preview.png)
+
+### Ideas explored
+
+- **Aging and death:** if households could die, their homes would be freed up
+  and new households with different budgets would take their place. That
+  should add price fluctuations. The effect would show up only when it changes
+  offers, and with many households, individual changes would partly average
+  out.
 
 ## Render Manim scenes
 
