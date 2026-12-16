@@ -79,7 +79,7 @@ class RentEvolution100(Scene):
 
                     person_id = winners.get(cell)
                     resident = (
-                        f"P{int(person_id[-3:]):03}"
+                        f"P{int(person_id.split('_')[1]):03d}"
                         if person_id is not None
                         else "Vac"
                     )
@@ -91,7 +91,9 @@ class RentEvolution100(Scene):
                 status_text = "Residents shown as P001; Vac = vacant"
             else:
                 status_text = (
-                    f"Offers: {offers} | Assigned: {len(winners)}"
+                    f"Pop: {history[snapshot_index - 1]['population']}"
+                    f" (+{len(history[snapshot_index - 1]['births'])})"
+                    f" | Offers: {offers} | Assigned: {len(winners)}"
                     f" | Contested houses: {contested}"
                 )
             status_label = Text(status_text, font_size=14)

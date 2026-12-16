@@ -107,7 +107,9 @@ class RentEvolution(Scene):
 
                 winner = winners.get(cell)
                 resident = (
-                    f"P{int(winner[-3:]):03d}" if winner is not None else "Vac"
+                    f"P{int(winner.split('_')[1]):03d}"
+                    if winner is not None
+                    else "Vac"
                 )
                 new_resident_label = Text(resident, font_size=11, color=WHITE)
                 new_resident_label.move_to([x, y - 0.12, 0])
@@ -123,7 +125,8 @@ class RentEvolution(Scene):
             contested = sum(len(bidders) > 1 for bidders in offers.values())
             offer_count = sum(len(bidders) for bidders in offers.values())
             status_target = Text(
-                f"Offers: {offer_count} | Assigned: {len(winners)}"
+                f"Pop: {round_data['population']} (+{len(round_data['births'])})"
+                f" | Offers: {offer_count} | Assigned: {len(winners)}"
                 f" | Contested houses: {contested}",
                 font_size=14,
             )

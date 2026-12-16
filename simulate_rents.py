@@ -2,7 +2,7 @@ from collections import deque
 import math
 import random
 
-from generate_people import generate_people
+from generate_people import generate_person, generate_people
 from rent_grid import generate_rent_values
 from square_grid import generate_attractivity_values
 
@@ -12,7 +12,7 @@ RENT_INCREASE_PER_OFFER = 0.01
 NO_OFFER_RENT_FACTOR = 0.97
 
 
-def run_simulation(iterations=ITERATIONS):
+def run_simulation(iterations=ITERATIONS, birth_rate=0.02):
     """Run yearly preference-list housing rounds and return the full history."""
     people = generate_people()
     rents = generate_rent_values()
@@ -22,6 +22,16 @@ def run_simulation(iterations=ITERATIONS):
     history = []
 
     for iteration in range(1, iterations + 1):
+        # Existing households may each add one new household before this
+        # year's housing search. New households join the pool immediately.
+        births = []
+        for _ in tuple(people):
+            if random.random() < birth_rate:
+                person_number = len(people) + 1
+                person_id = f"person_{person_number:03d}"
+                people[person_id] = generate_person(person_number)
+                births.append(person_id)
+
         rents_before_round = rents.copy()
         offers = {cell: [] for cell in cells}
         preferences = {}
@@ -106,6 +116,8 @@ def run_simulation(iterations=ITERATIONS):
         round_data = {
             "iteration": iteration,
             "year": iteration,
+            "births": tuple(births),
+            "population": len(people),
             "offers": {cell: tuple(bidders) for cell, bidders in offers.items()},
             "winners": winners.copy(),
             "rents_before": rents_before_round,
@@ -116,6 +128,7 @@ def run_simulation(iterations=ITERATIONS):
         contested_houses = sum(count > 1 for count in offers_per_cell.values())
         print(
             f"Year {iteration:2}: "
+            f"population {len(people):3} (+{len(births):2}), "
             f"{len(winners):3} houses assigned, "
             f"{contested_houses:2} contested, "
             f"{sum(offer_count == 0 for offer_count in offers_per_cell.values()):2} "

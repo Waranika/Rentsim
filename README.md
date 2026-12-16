@@ -74,6 +74,10 @@ Run the 100-year version:
 python simulate_rents_100.py
 ```
 
+Each existing household has a 2% chance per year to add one new household.
+New households receive a random maximum rent budget from 10 to 100 and join
+that same year's housing search.
+
 The simulation rules are:
 
 - Each person proposes to affordable houses in descending
