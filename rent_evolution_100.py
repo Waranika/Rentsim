@@ -92,7 +92,8 @@ class RentEvolution100(Scene):
             else:
                 status_text = (
                     f"Pop: {history[snapshot_index - 1]['population']}"
-                    f" (+{len(history[snapshot_index - 1]['births'])})"
+                    f" (+{len(history[snapshot_index - 1]['births'])},"
+                    f" -{len(history[snapshot_index - 1]['deaths'])})"
                     f" | Offers: {offers} | Assigned: {len(winners)}"
                     f" | Contested houses: {contested}"
                 )

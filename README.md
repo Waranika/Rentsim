@@ -47,6 +47,10 @@ in descending attractivity-to-rent order:
   New households receive a random maximum budget from `$10` to `$100` and
   participate in that same year's matching. They can produce households from
   the following year onward.
+- Each household has a 0.00785 (0.785%) chance of dying each year. Deaths
+  happen before births and matching; deceased households leave the population
+  and their homes become available immediately. Newborn households cannot die
+  or have children in their birth year.
 - If a house receives `X` proposals during the year's matching, its rent is
   multiplied by `1 + 0.01 * X`. If it receives no proposals, its rent is
   multiplied by `0.97` (a 3% decrease).
@@ -186,6 +190,26 @@ The animations show each house's rent and resident (`Vac` means vacant), along
 with the population and yearly matching counts.
 
 ![Year 100 housing state](output/rent_evolution_100_preview.png)
+
+### Stage 5: household deaths
+
+Each household now has a **0.785% annual death chance**, applied at the start
+of each year, before births and housing matching. Deaths reduce the population
+and release any occupied houses for that year's matching. The 2% birth chance
+continues to apply to surviving households; births and deaths are displayed
+separately in yearly simulation output.
+
+**Result:** with the fixed seed, after 100 years the population is **298**
+(334 births and 136 deaths), compared with 665 when deaths were not modeled.
+In year 100, 28 of the 100 houses are assigned. Births still exceed deaths
+overall, so the population continues to grow, but more slowly.
+
+![Stage 5 ten-year rent statistics](output/rent_statistics.png)
+
+![Stage 5 100-year rent statistics](output/rent_statistics_100.png)
+
+[Stage 5 ten-year animation](output/RentEvolution_HD.mp4) ·
+[Stage 5 100-year animation](output/RentEvolution_100_720p.mp4)
 
 ### Ideas explored
 

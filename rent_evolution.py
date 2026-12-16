@@ -125,7 +125,8 @@ class RentEvolution(Scene):
             contested = sum(len(bidders) > 1 for bidders in offers.values())
             offer_count = sum(len(bidders) for bidders in offers.values())
             status_target = Text(
-                f"Pop: {round_data['population']} (+{len(round_data['births'])})"
+                f"Pop: {round_data['population']} "
+                f"(+{len(round_data['births'])}, -{len(round_data['deaths'])})"
                 f" | Offers: {offer_count} | Assigned: {len(winners)}"
                 f" | Contested houses: {contested}",
                 font_size=14,

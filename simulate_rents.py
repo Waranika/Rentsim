@@ -12,7 +12,7 @@ RENT_INCREASE_PER_OFFER = 0.01
 NO_OFFER_RENT_FACTOR = 0.97
 
 
-def run_simulation(iterations=ITERATIONS, birth_rate=0.02):
+def run_simulation(iterations=ITERATIONS, birth_rate=0.02, death_rate=0.00785):
     """Run yearly preference-list housing rounds and return the full history."""
     people = generate_people()
     rents = generate_rent_values()
@@ -20,14 +20,22 @@ def run_simulation(iterations=ITERATIONS, birth_rate=0.02):
     attractivity = generate_attractivity_values()
     cells = list(rents)
     history = []
+    next_person_number = len(people) + 1
 
     for iteration in range(1, iterations + 1):
-        # Existing households may each add one new household before this
-        # year's housing search. New households join the pool immediately.
+        # Deaths happen first; survivors can have children, who join this
+        # year's housing search. New households cannot die or give birth yet.
+        deaths = []
+        for person_id in tuple(people):
+            if random.random() < death_rate:
+                del people[person_id]
+                deaths.append(person_id)
+
         births = []
         for _ in tuple(people):
             if random.random() < birth_rate:
-                person_number = len(people) + 1
+                person_number = next_person_number
+                next_person_number += 1
                 person_id = f"person_{person_number:03d}"
                 people[person_id] = generate_person(person_number)
                 births.append(person_id)
@@ -117,6 +125,7 @@ def run_simulation(iterations=ITERATIONS, birth_rate=0.02):
             "iteration": iteration,
             "year": iteration,
             "births": tuple(births),
+            "deaths": tuple(deaths),
             "population": len(people),
             "offers": {cell: tuple(bidders) for cell, bidders in offers.items()},
             "winners": winners.copy(),
@@ -128,7 +137,7 @@ def run_simulation(iterations=ITERATIONS, birth_rate=0.02):
         contested_houses = sum(count > 1 for count in offers_per_cell.values())
         print(
             f"Year {iteration:2}: "
-            f"population {len(people):3} (+{len(births):2}), "
+            f"population {len(people):3} (+{len(births):2}, -{len(deaths):2}), "
             f"{len(winners):3} houses assigned, "
             f"{contested_houses:2} contested, "
             f"{sum(offer_count == 0 for offer_count in offers_per_cell.values()):2} "
