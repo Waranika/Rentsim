@@ -1,68 +1,71 @@
 # Rentsim
 
-Rentsim is a small ManimGL project for exploring rent allocation on a 10×10
-housing grid. It includes centroid-based attractivity, rent generation, a
-10-year allocation simulation, and visualizations of the grid and rent trends.
+Rentsim explores rent allocation on a 10×10 housing grid using ManimGL. It
+includes two-centroid attractivity scores, household budgets and population
+growth, yearly housing matching, rent updates, and rent/evolution graphs.
 
 ## Setup
 
-Use Python 3 with ManimGL installed:
+Install the requirements in a Python environment:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Rendered examples
+## Model
 
-### Two-centroid rent grid
+### Attractivity and initial rent
 
-Each cell's score is the weighted mean of exponential distance-decay values
-from the grid centroid and an artificial centroid at `(2.7, 2.7)`. The
-artificial centroid's contribution is reduced by 25%. Scores are scaled so the
-highest initial rent is `$100`.
+Each house has a fixed attractivity score based on exponential distance decay
+from two points: the grid's geometric centroid and an artificial centroid at
+`(2.7, 2.7)`. The geometric-centroid weight is `4/7`; the artificial-centroid
+weight is `3/7` (a 25% reduction from its original equal weight). Initial
+rents are scaled so the highest-priced house costs `$100`.
 
-![10×10 rent grid](output/rent_grid_two_centroids.png)
+For house \(h\), a household ranks it using:
 
-### France-shaped grid
+```text
+attractivity[h] / current_rent[h]
+```
 
-The 100×100 lattice is masked to a simplified outline of metropolitan France,
-including Corsica.
+It considers only houses whose rent is no greater than its maximum budget.
 
-![France-shaped grid](output/france_10x10.png)
+### Yearly matching
 
-### Rent statistics
+Each iteration represents one year. Households propose to affordable houses
+in descending attractivity-to-rent order:
 
-The chart plots average, highest, and lowest rent from the initial state
-through year 10.
+1. A house holds the proposal from the household with the highest maximum rent
+   budget. Ties are resolved randomly.
+2. A rejected or displaced household tries its next-best affordable house.
+3. Matching continues until each household has a house or runs out of
+   affordable choices. A house has at most one resident.
 
-![Rent statistics](output/rent_statistics.png)
+### Population and rent updates
 
-### Rent evolution animation
+- Each household has a 2% chance each year to produce one new household.
+  New households receive a random maximum budget from `$10` to `$100` and
+  participate in that same year's matching. They can produce households from
+  the following year onward.
+- If a house receives `X` proposals during the year's matching, its rent is
+  multiplied by `1 + 0.01 * X`. If it receives no proposals, its rent is
+  multiplied by `0.97` (a 3% decrease).
+- Simulation runs generate random budgets and tie-breaks. Manim scenes use a
+  fixed seed to make their runs reproducible.
 
-Each frame shows every house's rent and its assigned resident (`Vac` means no
-resident). Cell colors also reflect the current rent.
+The initial rents are proportional to attractivity, so the initial
+attractivity-to-rent ratios are equal (up to floating-point rounding). Yearly
+rent changes cause these ratios to diverge.
 
-[Watch the 1080p animation](output/RentEvolution_HD.mp4)
+## Run the simulations
 
-### 100-year version
-
-The longer run uses the same allocation rules for 100 years.
-
-![100-year rent statistics](output/rent_statistics_100.png)
-
-[Watch the 720p 100-year animation](output/RentEvolution_100_720p.mp4)
-
-![Year 100 housing state](output/rent_evolution_100_preview.png)
-
-## Run the scripts
-
-Generate 100 people with random maximum rent budgets from 10 to 100 inclusive:
+Generate 100 households and their random budgets:
 
 ```bash
 python generate_people.py
 ```
 
-Run the 10-year allocation simulation and print a summary for each year:
+Run the 10-year simulation:
 
 ```bash
 python simulate_rents.py
@@ -74,61 +77,62 @@ Run the 100-year version:
 python simulate_rents_100.py
 ```
 
-Each existing household has a 2% chance per year to add one new household.
-New households receive a random maximum rent budget from 10 to 100 and join
-that same year's housing search.
+Each run prints yearly population, assignments, contested houses, no-offer
+houses, and rent range.
 
-The simulation rules are:
+## Rendered examples
 
-- Each person proposes to affordable houses in descending
-  attractivity-to-rent order, continuing to their next choice if rejected.
-- If multiple people choose the same house, the person with the highest budget
-  holds it; tied budgets are broken randomly. The process continues until each
-  person has a house or has exhausted their affordable choices.
-- A house with `X` offers has its rent multiplied by `1 + 0.01 * X`. A house
-  with no offers has its rent multiplied by `0.97` (a 3% decrease per year).
-- People and tie-breaks are randomly generated by the simulation script. The
-  Manim scenes use a fixed seed so their visualizations are reproducible.
+### Grid visualizations
 
-Initially, rent is proportional to attractivity, so the attractivity-to-rent
-ratio is equal across houses (up to floating-point rounding). Rent updates
-create differences in later years.
+![10×10 two-centroid rent grid](output/rent_grid_two_centroids.png)
 
-## ManimGL scenes
+![France-shaped grid](output/france_10x10.png)
 
-Render a static PNG of the France grid:
+### Ten-year run
 
-```bash
-manimgl -s -w --hd grid.py FranceGrid --file_name france_10x10
-```
+The rent graph plots average, highest, and lowest house rent from the initial
+state through year 10.
 
-Render the 10×10 attractivity grid:
+![Ten-year rent statistics](output/rent_statistics.png)
 
-```bash
-manimgl -s -w --hd square_grid.py SquareGrid10x10 --file_name square_grid
-```
+[Watch the 1080p ten-year housing animation](output/RentEvolution_HD.mp4)
 
-Render the rent grid:
+### 100-year run
 
-```bash
-manimgl -s -w --hd rent_grid.py RentGrid --file_name rent_grid
-```
+![100-year rent statistics](output/rent_statistics_100.png)
 
-Render the rent evolution animation:
+[Watch the 720p 100-year housing animation](output/RentEvolution_100_720p.mp4)
+
+The animation shows each house's rent and resident (`Vac` means vacant), as
+well as the growing population and yearly matching counts.
+
+![Year 100 housing state](output/rent_evolution_100_preview.png)
+
+## Render Manim scenes
+
+Render the 10-year animation and rent graph:
 
 ```bash
-manimgl -w --hd rent_evolution.py RentEvolution
+manimgl -w --hd rent_evolution.py RentEvolution --file_name RentEvolution_HD
+manimgl -s -w --hd rent_average_graph.py RentAverageGraph --file_name rent_statistics
 ```
 
 Render the 100-year animation and graph:
 
 ```bash
-manimgl -w --hd rent_evolution_100.py RentEvolution100 --file_name RentEvolution_100
+manimgl -w -m --fps 15 rent_evolution_100.py RentEvolution100 --file_name RentEvolution_100_720p
 manimgl -s -w --hd rent_average_graph_100.py RentAverageGraph100 --file_name rent_statistics_100
 ```
 
-Render the average/high/low rent graph by year as a PNG:
+Render the France grid as a PNG:
 
 ```bash
-manimgl -s -w --hd rent_average_graph.py RentAverageGraph --file_name rent_statistics
+manimgl -s -w --hd grid.py FranceGrid --file_name france_10x10
+```
+
+Render the 10×10 attractivity and rent grids:
+
+```bash
+manimgl -s -w --hd square_grid.py SquareGrid10x10 --file_name square_grid
+manimgl -s -w --hd rent_grid.py RentGrid --file_name rent_grid
 ```
