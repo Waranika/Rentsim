@@ -9,11 +9,11 @@ from square_grid import generate_attractivity_values
 
 ITERATIONS = 10
 RENT_INCREASE_PER_OFFER = 0.01
-NO_OFFER_RENT_FACTOR = 0.99
+NO_OFFER_RENT_FACTOR = 0.97
 
 
 def run_simulation(iterations=ITERATIONS):
-    """Run preference-list housing rounds and return the full history."""
+    """Run yearly preference-list housing rounds and return the full history."""
     people = generate_people()
     rents = generate_rent_values()
     initial_rents = rents.copy()
@@ -95,7 +95,7 @@ def run_simulation(iterations=ITERATIONS):
             else:
                 unassigned.append(person_id)
 
-        # Demand raises rent by 1% per offer; no offers lower rent by 1%.
+        # Demand raises rent by 1% per offer; no offers lower rent by 3% yearly.
         offers_per_cell = {cell: len(bidders) for cell, bidders in offers.items()}
         for cell, offer_count in offers_per_cell.items():
             if offer_count:
@@ -105,6 +105,7 @@ def run_simulation(iterations=ITERATIONS):
 
         round_data = {
             "iteration": iteration,
+            "year": iteration,
             "offers": {cell: tuple(bidders) for cell, bidders in offers.items()},
             "winners": winners.copy(),
             "rents_before": rents_before_round,
@@ -114,7 +115,7 @@ def run_simulation(iterations=ITERATIONS):
 
         contested_houses = sum(count > 1 for count in offers_per_cell.values())
         print(
-            f"Iteration {iteration:2}: "
+            f"Year {iteration:2}: "
             f"{len(winners):3} houses assigned, "
             f"{contested_houses:2} contested, "
             f"{sum(offer_count == 0 for offer_count in offers_per_cell.values()):2} "

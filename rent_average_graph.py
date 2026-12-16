@@ -11,11 +11,13 @@ from simulate_rents import run_simulation
 
 
 class RentAverageGraph(Scene):
-    """Plot average, highest, and lowest house rents over ten rounds."""
+    """Plot average, highest, and lowest house rents over ten years."""
+
+    YEARS = 10
 
     def construct(self):
         random.seed(2026)
-        simulation = run_simulation(iterations=10)
+        simulation = run_simulation(iterations=self.YEARS)
 
         rent_snapshots = [simulation["initial_rents"]]
         rent_snapshots.extend(
@@ -35,11 +37,14 @@ class RentAverageGraph(Scene):
         y_max = math.ceil(max_rent / 25) * 25 + 10
 
         def point_for(round_index, rent):
-            x = plot_left + (plot_right - plot_left) * round_index / 10
+            x = (
+                plot_left
+                + (plot_right - plot_left) * round_index / self.YEARS
+            )
             y = plot_bottom + (plot_top - plot_bottom) * rent / y_max
             return np.array([x, y, 0])
 
-        title = Text("Rent Price by Round", font_size=30)
+        title = Text("Rent Price by Year", font_size=30)
         title.move_to([0, 3.65, 0])
         self.add(title)
 
@@ -91,7 +96,11 @@ class RentAverageGraph(Scene):
             tick_label.move_to([plot_left - 0.38, y, 0])
             self.add(guide, tick_label)
 
-        for round_index in rounds:
+        tick_interval = max(1, self.YEARS // 10)
+        tick_rounds = list(range(0, self.YEARS + 1, tick_interval))
+        if tick_rounds[-1] != self.YEARS:
+            tick_rounds.append(self.YEARS)
+        for round_index in tick_rounds:
             point = point_for(round_index, 0)
             tick = Line(
                 [point[0], plot_bottom, 0],
@@ -99,15 +108,12 @@ class RentAverageGraph(Scene):
                 color=WHITE,
                 stroke_width=1,
             )
-            label = Text(
-                "Start" if round_index == 0 else str(round_index),
-                font_size=13,
-                color=WHITE,
-            )
+            label = Text("Start" if round_index == 0 else str(round_index),
+                         font_size=13, color=WHITE)
             label.move_to([point[0], plot_bottom - 0.25, 0])
             self.add(tick, label)
 
-        x_label = Text("Iteration", font_size=16)
+        x_label = Text("Year", font_size=16)
         x_label.move_to([0, -3.48, 0])
         y_label = Text("Rent ($)", font_size=16)
         y_label.rotate(90 * DEGREES)
@@ -140,12 +146,12 @@ class RentAverageGraph(Scene):
 
         max_round = highest.index(max(highest))
         min_round = lowest.index(min(lowest))
-        max_round_label = "Start" if max_round == 0 else str(max_round)
-        min_round_label = "Start" if min_round == 0 else str(min_round)
+        max_round_label = "initial" if max_round == 0 else f"year {max_round}"
+        min_round_label = "initial" if min_round == 0 else f"year {min_round}"
 
         max_point = point_for(max_round, highest[max_round])
         max_annotation = Text(
-            f"Max ${highest[max_round]:.2f} (round {max_round_label})",
+            f"Max ${highest[max_round]:.2f} ({max_round_label})",
             font_size=14,
             color=RED,
         )
@@ -154,7 +160,7 @@ class RentAverageGraph(Scene):
 
         min_point = point_for(min_round, lowest[min_round])
         min_annotation = Text(
-            f"Min ${lowest[min_round]:.2f} (round {min_round_label})",
+            f"Min ${lowest[min_round]:.2f} ({min_round_label})",
             font_size=14,
             color=BLUE,
         )

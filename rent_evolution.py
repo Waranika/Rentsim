@@ -11,12 +11,14 @@ from simulate_rents import run_simulation
 
 
 class RentEvolution(Scene):
-    """Animate rents and residents for all ten housing-market rounds."""
+    """Animate rents and residents across ten years."""
+
+    YEARS = 10
 
     def construct(self):
         # Keep the generated people and random tie-breaks consistent on reruns.
         random.seed(2026)
-        simulation = run_simulation(iterations=10)
+        simulation = run_simulation(iterations=self.YEARS)
         people = simulation["people"]
         history = simulation["history"]
         initial_rents = simulation["initial_rents"]
@@ -113,8 +115,8 @@ class RentEvolution(Scene):
                     Transform(resident_labels[cell], new_resident_label)
                 )
 
-            round_number = round_data["iteration"]
-            round_target = Text(f"Round {round_number} / 10", font_size=18)
+            year = round_data["year"]
+            round_target = Text(f"Year {year} / {self.YEARS}", font_size=18)
             round_target.move_to([0, 3.37, 0])
             animations.append(Transform(round_label, round_target))
 
